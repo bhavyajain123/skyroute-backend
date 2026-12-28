@@ -15,8 +15,10 @@ const envSchema= z.object({
 
   MONGO_URI: z.string().min(1),
 
-  JWT_ACCESS_SECRET: z.string().min(32),
-  JWT_REFRESH_SECRET: z.string().min(32),
+  // Tokens are signed with JWT_SECRET. These two are not used, so a missing
+  // value must not stop the server.
+  JWT_ACCESS_SECRET: z.string().optional(),
+  JWT_REFRESH_SECRET: z.string().optional(),
 
   ACCESS_TOKEN_EXPIRES_IN: z.string().default("15m"),
   REFRESH_TOKEN_EXPIRES_IN: z.string().default("7d"),

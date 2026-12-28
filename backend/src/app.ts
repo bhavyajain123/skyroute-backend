@@ -31,6 +31,9 @@ import { env } from "./config/env.js";
 
 const app = express();
 
+// Render sits behind a proxy. Without this, all visitors share one rate limit.
+app.set("trust proxy", 1);
+
 app.disable("x-powered-by");
 
 
@@ -41,13 +44,21 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "https://skyroute-frontend-zeta.vercel.app",
-  env.CLIENT_URL,
+  env.CLIENT_URL.replace(/\/+$/, ""),
 ].filter(Boolean);
+
+// Every Vercel deployment gets its own URL; accept all of this account's.
+const vercelDeployment =
+  /^https:\/\/[a-z0-9-]+-bhavy1907-7852s-projects\.vercel\.app$/;
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        vercelDeployment.test(origin)
+      ) {
         callback(null, true);
       } else {
         callback(new Error(`CORS blocked for origin: ${origin}`));

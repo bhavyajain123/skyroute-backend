@@ -170,6 +170,16 @@ export async function firebaseLoginController(
 
     console.error("Firebase authentication error:", error);
 
+    const code = (error as { code?: unknown } | null)?.code;
+
+    if (typeof code !== "string" || !code.startsWith("auth/")) {
+      res.status(500).json({
+        success: false,
+        message: "Login server error. Please try again later."
+      });
+      return;
+    }
+
     res.status(401).json({
       success: false,
       message: "Invalid or expired Firebase authentication token"
