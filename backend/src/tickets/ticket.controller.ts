@@ -18,7 +18,7 @@ export async function   downloadETicketController(
         const ticket= await generateETicket(bookingReference);
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader(
-            "Content-Dispostion",
+            "Content-Disposition",
             `attachment; filename="${ticket.fileName}"`
         );
         res.setHeader("Content-Length", ticket.buffer.length);

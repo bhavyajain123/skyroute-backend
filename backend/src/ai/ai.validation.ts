@@ -79,8 +79,18 @@ export const aiFlightPromptSchema = z.object({
   message: z
     .string()
     .trim()
-    .min(5, "Please enter a valid flight search request")
-    .max(1000, "Flight search request is too long")
+    .min(2, "Please write a little more")
+    .max(1000, "Your message is too long"),
+
+  history: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        text: z.string().max(2000),
+      })
+    )
+    .max(8)
+    .default([])
 });
 
 

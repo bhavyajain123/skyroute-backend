@@ -44,7 +44,16 @@ function handleError(error:unknown,res: Response) {
     PASSENGER_SEAT_NOT_ASSIGNED: 400,
     ALREADY_CHECKED_IN: 409,
   };
-  return res.status(statusMap[message] ?? 500).json({ success: false, message, });
+  const friendly: Record<string, string> = {
+    CHECKIN_NOT_OPEN: "Check-in opens 24 hours before departure.",
+    CHECKIN_CLOSED: "Check-in for this flight has closed.",
+    ALREADY_CHECKED_IN: "This passenger is already checked in.",
+    BOOKING_NOT_FOUND: "Booking not found.",
+    BOOKING_NOT_CONFIRMED: "This booking is not confirmed.",
+    PAYMENT_NOT_COMPLETED: "Payment for this booking is not complete.",
+    FLIGHT_NOT_AVAILABLE_FOR_CHECKIN: "This flight is not available for check-in.",
+  };
+  return res.status(statusMap[message] ?? 500).json({ success: false, message: friendly[message] ?? message, });
    
 }
 

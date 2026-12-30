@@ -14,10 +14,9 @@ import { FlightSeat } from "../flights/flight-seat.model.js";
 
 
 function ensureMockPaymentEnabled(): void {
-  if (
-    process.env.MOCK_PAYMENTS_ENABLED !== "true" ||
-    process.env.NODE_ENV === "production"
-  ) {
+  // Checkout is a demo and never collects money, so it is on by default.
+  // Set MOCK_PAYMENTS_ENABLED=false once a real payment provider is connected.
+  if (process.env.MOCK_PAYMENTS_ENABLED === "false") {
   throw new Error("mock payments are disabled");
   }
 

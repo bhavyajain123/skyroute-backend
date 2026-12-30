@@ -3,6 +3,7 @@ import app from "./app.js";
 import { connectDB } from "./config/db.js";
 import { env } from "./config/env.js";
 import { connectRedis, disconnectRedis } from "./config/redis.js";
+import { startFlightSchedule } from "./flights/flight-schedule.service.js";
 import { logger } from "./config/logger.js";
 
 const startServer = async () => {
@@ -22,6 +23,7 @@ const startServer = async () => {
       console.log(`Server: http://localhost:${env.PORT}`);
       console.log(`Environment: ${env.NODE_ENV}`);
       console.log("Database: Connected");
+      startFlightSchedule();
     });
 
 

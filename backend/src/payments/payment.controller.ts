@@ -27,7 +27,9 @@ function handlePaymentError(res: Response, error: unknown): void {
 
   let statusCode = 500;
 
-  if (
+  if (errorText.includes("seats_expired")) {
+    statusCode = 409;
+  } else if (
     errorText.includes("mock payment") &&
     errorText.includes("disabled")
   ) {
@@ -56,8 +58,9 @@ function handlePaymentError(res: Response, error: unknown): void {
 
   res.status(statusCode).json({
     success: false,
-    message:
-      statusCode === 500
+    message: errorText.includes("seats_expired")
+      ? "Your seat reservation expired. Please select your seat again."
+      : statusCode === 500
         ? "Unable to process payment"
         : message,
   });

@@ -67,7 +67,10 @@ export const searchFlightsUsingAI = async (
     console.log("[AI] Validation successful");
     console.log("[AI] User message:", validation.data.message);
 
-    const result = await searchFlightsWithAI(validation.data.message);
+    const result = await searchFlightsWithAI(
+      validation.data.message,
+      validation.data.history
+    );
 
     console.log("[AI] Service completed:", result.status);
 

@@ -8,7 +8,7 @@ router.use(authenticate);
 router.get("/", getMyNotificationsController);
 router.get("/unread-count", getUnreadNotificationCountController);
 router.patch("/read-all",markAllNotificationsAsReadController);
-router.patch("/:notificationId/read", markAllNotificationsAsReadController);
+router.patch("/:notificationId/read", markNotificationAsReadController);
 router.delete("/:notificationId", deleteNotificationController);
 
 export default router;
