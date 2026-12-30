@@ -1,7 +1,7 @@
 
 import { Router } from "express";
 
-import { getFlights } from "./flight.controller.js";
+import { getFlights, getAvailableRoutesController } from "./flight.controller.js";
 import { getFlightDetails } from "./flight-details.controller.js";
 import { getFlightSeatMapController } from "./flight-seat.controller.js";
 import { lockFlightSeatsController } from "./flight-seat-lock.controller.js";
@@ -12,6 +12,8 @@ import { authenticate } from "../auth/auth.middleware.js";
 const router = Router();
 
 router.get("/search", getFlights);
+
+router.get("/routes", getAvailableRoutesController);
 
 router.get("/availability", getFlightAvailabilityController);
 

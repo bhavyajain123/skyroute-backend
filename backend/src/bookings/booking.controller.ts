@@ -76,24 +76,28 @@ export async function createBookingController(
         message: "Login is required to select saved passengers",
       },
 
-      invalid_or_unauthorized_passenger: {
+      INVALID_OR_UNAUTHORIZED_PASSENGER: {
         status: 403,
         message: "One or more passengers are invalid",
       },
-      invalid_passenger_count: {
+      INVALID_PASSENGER_COUNT: {
         status: 400,
         message: "Passenger count must be between 1 and 9",
       },
-      flight_not_available: {
+      FLIGHT_NOT_AVAILABLE: {
         status: 404,
         message: "Flight is not available for booking",
       },
 
-      cabin_class_not_available: {
+      CABIN_CLASS_NOT_AVAILABLE: {
         status: 400,
         message: "Selected cabin class is not available",
       },
-      not_enough_seats: {
+      SEAT_NOT_LOCKED_OR_EXPIRED: {
+        status: 409,
+        message: "Your seat reservation expired. Please select your seat again.",
+      },
+      NOT_ENOUGH_SEATS: {
         status: 409,
         message: "Seat reservation failed",
       },

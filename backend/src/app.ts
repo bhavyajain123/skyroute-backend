@@ -1,5 +1,5 @@
 
-import express from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
@@ -27,6 +27,7 @@ import authRoutes from "./auth/auth.routes.js";
 
 import aiRoutes from "./ai/ai.routes.js";
 import checkInRoutes from "./checkin/checkin.routes.js";
+import { authenticate, authorizeAdmin } from "./auth/auth.middleware.js";
 import { env } from "./config/env.js";
 
 const app = express();
@@ -85,6 +86,8 @@ app.use(
 );
 
 
+// Every admin page needs a signed-in admin.
+app.use("/api/admin", authenticate, authorizeAdmin);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin/users", adminUsersRoutes);
 app.use("/api/admin/bookings", adminBookingsRoutes);
@@ -125,6 +128,36 @@ app.get("/api/health", (_req, res) => {
     application: "SkyRoute",
     status: "running",
     timestamp: new Date().toISOString()
+  });
+});
+
+app.use((_req, res) => {
+  res.status(404).json({ success: false, message: "Not found" });
+});
+
+// The site expects JSON, so errors must not be sent as an HTML page.
+app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) return next(error);
+
+  console.error("Request failed:", error);
+
+  const details = (typeof error === "object" && error !== null ? error : {}) as {
+    status?: unknown;
+    type?: unknown;
+    fromAI?: unknown;
+  };
+  const badBody = String(details.type ?? "").startsWith("entity.");
+
+  if (details.fromAI) {
+    return res.status(503).json({
+      success: false,
+      message: "Sky AI is busy right now. Please try again in a minute.",
+    });
+  }
+
+  return res.status(badBody ? 400 : 500).json({
+    success: false,
+    message: badBody ? "Invalid request" : "Something went wrong. Please try again.",
   });
 });
 

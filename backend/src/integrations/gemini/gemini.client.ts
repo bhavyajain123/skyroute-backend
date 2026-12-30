@@ -12,7 +12,10 @@ export const gemini = new GoogleGenAI({
 
 const MAX_ATTEMPTS = 3;
 const INITIAL_RETRY_DELAY = 2000;
-const REQUEST_TIMEOUT = 90000;
+const REQUEST_TIMEOUT = 40000;
+
+// Used when the configured model is retired or unknown.
+const FALLBACK_MODEL = "gemini-flash-latest";
 
 const RETRYABLE_STATUSES = new Set([
   429,
@@ -41,13 +44,13 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function generateWithTimeout(prompt: string): Promise<string> {
+async function generateWithTimeout(prompt: string, model: string): Promise<string> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
   try {
     const response = await Promise.race([
      gemini.models.generateContent({
-  model: env.GEMINI_MODEL,
+  model,
   contents: prompt,
   config: {
     httpOptions: {
@@ -58,7 +61,7 @@ async function generateWithTimeout(prompt: string): Promise<string> {
 
       new Promise<never>((_, reject) => {
         timeoutId = setTimeout(() => {
-          reject(new Error("Gemini request timed out after 30 seconds"));
+          reject(new Error("Gemini request timed out"));
         }, REQUEST_TIMEOUT);
       }),
     ]);
@@ -77,6 +80,8 @@ async function generateWithTimeout(prompt: string): Promise<string> {
   }
 }
 
+let model = env.GEMINI_MODEL;
+
 export async function generateAIResponse(
   prompt: string
 ): Promise<string> {
@@ -90,7 +95,7 @@ export async function generateAIResponse(
     try {
       console.log(`[Gemini] Request attempt ${attempt}`);
 
-      const result = await generateWithTimeout(cleanPrompt);
+      const result = await generateWithTimeout(cleanPrompt, model);
 
       console.log("[Gemini] Response received successfully");
 
@@ -98,8 +103,12 @@ export async function generateAIResponse(
     } catch (error: unknown) {
       const status = getErrorStatus(error);
 
+      const modelMissing = status === 404 && model !== FALLBACK_MODEL;
+      if (modelMissing) model = FALLBACK_MODEL;
+
       const shouldRetry =
-        status !== undefined && RETRYABLE_STATUSES.has(status);
+        modelMissing ||
+        (status !== undefined && RETRYABLE_STATUSES.has(status));
 
       console.error(
         `[Gemini] Attempt ${attempt} failed:`,
@@ -107,8 +116,12 @@ export async function generateAIResponse(
       );
 
       if (!shouldRetry || attempt === MAX_ATTEMPTS) {
-        throw error;
+        throw Object.assign(error instanceof Error ? error : new Error(String(error)), {
+          fromAI: true,
+        });
       }
+
+      if (modelMissing) continue;
 
       const delay = INITIAL_RETRY_DELAY * 2 ** (attempt - 1);
 
